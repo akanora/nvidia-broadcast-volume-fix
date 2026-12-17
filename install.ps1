@@ -21,10 +21,13 @@ $argument = '/SetVolume "{0}" {1}' -f $DeviceId, $Volume
 $action = New-ScheduledTaskAction -Execute $exe -Argument $argument
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
 $trigger.Delay = "PT${DelaySeconds}S"
-$trigger.Repetition.Interval = "PT${IntervalMinutes}M"
-$trigger.Repetition.StopAtDurationEnd = $false
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -User $user -Force | Out-Null
+$initialTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes($IntervalMinutes) -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($trigger, $initialTrigger) -Settings $settings -User $user -Force | Out-Null
+$task = Get-ScheduledTask -TaskName $taskName
+$task.Triggers[0].Repetition.Interval = "PT${IntervalMinutes}M"
+$task.Triggers[0].Repetition.StopAtDurationEnd = $false
+Set-ScheduledTask -InputObject $task | Out-Null
 Start-ScheduledTask -TaskName $taskName
 Write-Host "Installed: $Volume% volume, ${DelaySeconds}s logon delay, ${IntervalMinutes}m interval." -ForegroundColor Green
 Get-ScheduledTask -TaskName $taskName | Select-Object TaskName, State

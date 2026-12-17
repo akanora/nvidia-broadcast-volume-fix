@@ -38,7 +38,7 @@ Download this repository using **Code > Download ZIP**, extract it, open PowerSh
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer also triggers the task immediately. Log off and back on (or reboot) to activate the logon-based repeating schedule. The task overwrites manual changes to the microphone level.
+The installer triggers the task immediately and creates a repeating time-based trigger so no reboot is required. A logon trigger also runs after the configured delay. Both triggers can fire after a reboot, potentially causing extra harmless volume assignments. Concurrent instances are ignored. The task overwrites manual changes to the microphone level.
 
 Optional custom settings:
 
@@ -56,7 +56,7 @@ The default endpoint identifier is `NVIDIA Broadcast\Device\Microphone\Capture`.
 Get-ScheduledTaskInfo -TaskName 'NVIDIA Broadcast Volume Fix'
 ```
 
-Expected: `PT30S`, `PT1M`, empty duration and `False`. Set the microphone to 100% after logging back in and verify it returns to 50% within about a minute. A ready task or successful process exit alone does not prove the correct endpoint was changed.
+Expected: `PT30S`, `PT1M`, empty duration and `False`. Set the microphone to 100% immediately after installation and verify it returns to 50% within about a minute. A ready task or successful process exit alone does not prove the correct endpoint was changed.
 
 ## Uninstallation
 
